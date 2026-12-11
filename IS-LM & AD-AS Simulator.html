@@ -1,0 +1,167 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>IS-LM & AD-AS Simulator</title>
+<meta name="claude:search" content="Interactive macroeconomics simulator combining the IS-LM model with AD-AS (SRAS, LRAS). Step through fiscal, monetary, foreign, investment and supply shocks, and explore how every IS-LM parameter shifts or tilts the curves. Looks like an academic dashboard with colour-coded curves and an exam cheat-sheet.">
+<style>
+:root{--bg:#f4f6fb;--cd:#fff;--tx:#1b2233;--mu:#657089;--bd:#dde2ee;--ac:#2f5bd6;--is:#2f5bd6;--lm:#0f9d7a;--ad:#d42a4a;--sr:#d99100;--lr:#14264f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--cd:#171e2e;--tx:#e8ecf5;--mu:#98a2b8;--bd:#2a3347;--ac:#7c9cff;--is:#6f93ff;--lm:#2fd0a6;--ad:#ff6b86;--sr:#ffc233;--lr:#9db4f0}}
+:root[data-theme="dark"]{--bg:#0f1420;--cd:#171e2e;--tx:#e8ecf5;--mu:#98a2b8;--bd:#2a3347;--ac:#7c9cff;--is:#6f93ff;--lm:#2fd0a6;--ad:#ff6b86;--sr:#ffc233;--lr:#9db4f0}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:64px}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;background:var(--cd);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5;align-items:center}
+nav b{margin-right:12px;font-size:15px}nav button{border:1px solid var(--bd);background:none;color:var(--tx);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on,.btn.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.pg{display:none;padding:14px 16px;max-width:1400px;margin:auto}.pg.on{display:block}
+.grid{display:grid;grid-template-columns:65fr 35fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+svg{width:100%;height:auto;display:block}.gr{stroke:var(--bd);stroke-width:1}.ax{stroke:var(--tx);stroke-width:1.5}.tk{fill:var(--mu);font-size:10px}.al{fill:var(--mu);font-size:11px;font-style:italic}
+.cv{fill:none;stroke-width:2.8}.cv.is{stroke:var(--is)}.cv.lm{stroke:var(--lm)}.cv.ad{stroke:var(--ad)}.cv.sr{stroke:var(--sr)}.cv.lr{stroke:var(--lr);stroke-width:2.5}.gh{stroke-dasharray:6 4;opacity:.45}
+.cl{font-size:12px;font-weight:700}.cl.is{fill:var(--is)}.cl.lm{fill:var(--lm)}.cl.ad{fill:var(--ad)}.cl.sr{fill:var(--sr)}.cl.lr{fill:var(--lr)}.cl.gh{opacity:.55}
+.pj{stroke:var(--mu);stroke-dasharray:3 3}.pt{fill:var(--tx)}.pt.gh{fill:none;stroke:var(--tx);opacity:.5}.pl{font-size:12px;font-weight:700;fill:var(--tx)}
+select,input[type=search]{width:100%;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);font:inherit;margin-bottom:8px}
+.btn{border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;margin:0 4px 6px 0}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:12px;margin-bottom:6px}.badge.inf{background:#fde3e8;color:#a3122f}.badge.rec{background:#dde8ff;color:#1b3f9e}.badge.ok{background:#dcf5ea;color:#0a6a4f}
+.ex{min-height:66px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--bd);padding:5px 6px;text-align:left}td.n{font-variant-numeric:tabular-nums}.dim{opacity:.3}
+.sl{display:grid;grid-template-columns:90px 1fr 52px;gap:6px;align-items:center;font-size:13px}.sl input{width:100%}.mu{color:var(--mu);font-size:12px}
+.cheat{position:fixed;left:0;right:0;bottom:0;background:var(--cd);border-top:2px solid var(--ac);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));max-height:60vh;overflow:auto;z-index:6}.cheat summary{cursor:pointer;font-weight:700}.cheat ul{columns:2 320px;margin:8px 0}
+</style></head><body>
+<nav><b>Macro Lab: IS-LM · AD-AS</b><button data-p="p1" class="on">1 · Policy Simulator</button><button data-p="p2">2 · Investment & Supply Lab</button><button data-p="p3">3 · Parameter Reference</button></nav>
+
+<section class="pg on" id="P1"><div class="grid"><div class="card"><h3>IS-LM (top) aligned with AD-AS (bottom) · shared Y axis · LRAS at Ȳ</h3><svg id="p1a" viewBox="0 0 640 292"></svg><svg id="p1b" viewBox="0 0 640 292"></svg></div>
+<div><div class="card"><h3>Policy shock</h3><select id="p1sh"><optgroup label="Fiscal"><option value="1">Expansionary fiscal (G↑ / TR↑ / t↓)</option><option value="2">Contractionary fiscal (G↓ / TR↓ / t↑)</option></optgroup><optgroup label="Monetary"><option value="3">Expansionary monetary (M↑)</option><option value="4">Contractionary monetary (M↓)</option></optgroup><optgroup label="Foreign / trade"><option value="5">Expansionary foreign (NX↑)</option><option value="6">Contractionary foreign (NX↓)</option></optgroup></select>
+<select id="p1in"><option value="G">Fiscal instrument: Government purchases (G)</option><option value="TR">Fiscal instrument: Transfers (TR)</option><option value="t">Fiscal instrument: Income tax rate (t)</option></select>
+<label><input type="checkbox" id="p1fl"> Keynesian (horizontal) SRAS</label></div>
+<div class="card"><h3>Time horizon</h3><div id="p1st"></div><div><button class="btn" id="p1p">◀ Prev</button><button class="btn" id="p1n">Next ▶</button><button class="btn" id="p1a2">Auto-Play</button><button class="btn" id="p1r">Reset</button></div><div id="p1bd"></div><div class="ex" id="p1tx"></div></div>
+<div class="card"><h3>Endogenous variables (arrows vs E₁)</h3><div id="p1tb"></div></div></div></div></section>
+
+<section class="pg" id="P2"><div class="grid"><div class="card"><h3>IS-LM (top) synchronized with AD-SRAS-LRAS (bottom)</h3><svg id="p2a" viewBox="0 0 640 292"></svg><svg id="p2b" viewBox="0 0 640 292"></svg></div>
+<div><div class="card"><h3>Scenario</h3><select id="p2sc"><option value="1">1 · Positive investment shock (Ī↑)</option><option value="2">2 · Negative investment shock (Ī↓)</option><option value="3">3 · Temporary adverse supply shock (oil spike)</option><option value="4">4 · Temporary favorable supply shock</option><option value="5">5 · Permanent positive supply shock (ΔA>0)</option></select>
+<select id="p2po"><option value="none">No intervention (self-correction)</option><option value="acc">Accommodative policy (M↑)</option></select></div>
+<div class="card"><h3>Step-by-step</h3><div id="p2st"></div><div><button class="btn" id="p2p">◀ Prev</button><button class="btn" id="p2n">Next ▶</button><button class="btn" id="p2a2">Auto-Play</button><button class="btn" id="p2r">Reset</button></div><div id="p2bd"></div><div class="ex" id="p2tx"></div></div>
+<div class="card"><h3>Production function & factor market</h3><div id="p2ex" class="mu"></div></div></div></div></section>
+
+<section class="pg" id="P3"><div class="grid"><div><div class="card"><h3>IS-LM diagram (dashed = baseline)</h3><svg id="p3a" viewBox="0 0 640 292"></svg></div><div class="card"><h3>What moved?</h3><div id="p3rp"></div></div></div>
+<div class="card"><h3>Parameters</h3><div id="p3sl"></div><button class="btn" id="p3r">Reset all</button></div></div>
+<div class="card"><h3>Reference table</h3><input type="search" id="p3q" placeholder="Filter: IS, LM, shift, flatter, fiscal…"><div id="p3tb"></div></div></section>
+
+<details class="cheat"><summary>📝 Exam cheat-sheet</summary><ul>
+<li><b>IS right:</b> A_aut, C̄, Ī, Ḡ, NX̄, TR ↑. <b>Flatter:</b> c↑, b↑. <b>Steeper:</b> t↑.</li>
+<li><b>b↑:</b> IS flatter and (at r>0) shifts left: Y = α(A − b·r).</li>
+<li><b>LM:</b> r = (kY − M/P)/h. k↑ steeper, h↑ flatter, M↑ down/right, P↑ up/left.</li>
+<li><b>Sequence:</b> shock → IS/LM shift at sticky P → SR equilibrium (gap) → wages/prices adjust → SRAS shifts → M/P changes → LM back → Y=Ȳ.</li>
+<li><b>Monetary:</b> neutral in LR (r₂=r₁, only P changes). <b>Fiscal/NX:</b> crowding out, r₂≠r₁.</li>
+<li><b>Gaps:</b> Y>Ȳ inflationary (SRAS up/left); Y<Ȳ recessionary (SRAS down/right).</li>
+<li><b>Stagflation:</b> SRAS up/left, Y↓, P↑. Self-correct or accommodate (higher P).</li>
+<li><b>Permanent supply/K/A↑:</b> LRAS and SRAS right, Ȳ↑, P↓ in the long run.</li></ul></details>
+
+<script>
+const $=s=>document.querySelector(s),f0=x=>x.toFixed(0),f2=x=>x.toFixed(2);
+const B={c:.8,t:.2,b:20,k:.5,h:50,Cb:150,Ib:170,G:90,TR:50,NX:10,Ax:0,M:250,Pe:1,Yb:1000,Ym:1000,Pm:1};
+const al=S=>1/(1-S.c*(1-S.t)),A=S=>S.Cb+S.c*S.TR+S.Ib+S.G+S.NX+S.Ax,kk=S=>1+al(S)*S.b*S.k/S.h;
+const Yad=(S,P)=>(al(S)*A(S)+al(S)*S.b/S.h*S.M/P)/kk(S);
+const Pad=(S,Y)=>{const d=Y*kk(S)-al(S)*A(S);return d>0?al(S)*S.b*S.M/S.h/d:Infinity};
+const rIS=(S,Y)=>(A(S)-Y/al(S))/S.b,rLM=(S,Y,P)=>(S.k*Y-S.M/P)/S.h;
+const SRp=(S,Y,fl)=>fl?S.Pe:S.Pe+.005*(Y-S.Yb);
+function eq(S,fl){if(fl)return{Y:Yad(S,S.Pe),P:S.Pe};let lo=al(S)*A(S)/kk(S)+1e-6,hi=3000;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(Pad(S,m)>SRp(S,m,0))lo=m;else hi=m}const Y=(lo+hi)/2;return{Y,P:SRp(S,Y,0)}}
+
+function chart(svg,o){const L=54,R=626,T=12,Bt=262,sx=Y=>L+(Y-700)/600*(R-L),sy=v=>Bt-(v-o.y0)/(o.y1-o.y0)*(Bt-T),id=svg.id;
+let h=`<defs><clipPath id="${id}c"><rect x="${L}" y="${T}" width="${R-L}" height="${Bt-T}"/></clipPath></defs>`;
+for(let Y=700;Y<=1300;Y+=100)h+=`<line class="gr" x1="${sx(Y)}" x2="${sx(Y)}" y1="${T}" y2="${Bt}"/><text class="tk" x="${sx(Y)}" y="${Bt+14}" text-anchor="middle">${Y}</text>`;
+for(let i=0;i<=4;i++){const v=o.y0+(o.y1-o.y0)*i/4;h+=`<line class="gr" x1="${L}" x2="${R}" y1="${sy(v)}" y2="${sy(v)}"/><text class="tk" x="${L-6}" y="${sy(v)+4}" text-anchor="end">${o.y1>5?v.toFixed(0):v.toFixed(1)}</text>`}
+h+=`<line class="ax" x1="${L}" x2="${R}" y1="${Bt}" y2="${Bt}"/><line class="ax" x1="${L}" x2="${L}" y1="${T}" y2="${Bt}"/><text class="al" x="${R}" y="${Bt+30}" text-anchor="end">Output Y</text><text class="al" x="${L+6}" y="${T+10}">${o.yl}</text>`;
+for(const v of o.vl||[])h+=`<line class="cv lr${v.g?' gh':''}" x1="${sx(v.x)}" x2="${sx(v.x)}" y1="${o.ext=='up'?0:T}" y2="${o.ext=='down'?292:Bt}"/>`;
+h+=`<g clip-path="url(#${id}c)">`;
+for(const c of o.cv){let d='',pen=0;for(let Y=700;Y<=1300;Y+=5){const v=c.f(Y);if(!isFinite(v)||Math.abs(v)>500){pen=0;continue}d+=(pen?'L':'M')+sx(Y).toFixed(1)+' '+sy(v).toFixed(1);pen=1}h+=`<path class="cv ${c.c}${c.g?' gh':''}" d="${d}"/>`}
+for(const p of o.pt)if(isFinite(p.v))h+=`<line class="pj" x1="${sx(p.Y)}" x2="${sx(p.Y)}" y1="${sy(p.v)}" y2="${Bt}"/><line class="pj" x1="${L}" x2="${sx(p.Y)}" y1="${sy(p.v)}" y2="${sy(p.v)}"/><circle class="pt${p.g?' gh':''}" cx="${sx(p.Y)}" cy="${sy(p.v)}" r="5"/>`;
+h+='</g>';
+for(const c of o.cv)if(c.l){const v=c.f(c.lx);if(isFinite(v))h+=`<text class="cl ${c.c}${c.g?' gh':''}" x="${sx(c.lx)}" y="${sy(Math.min(o.y1,Math.max(o.y0,v)))-6}">${c.l}</text>`}
+for(const v of o.vl||[])h+=`<text class="cl lr${v.g?' gh':''}" x="${sx(v.x)+5}" y="${T+24+(v.g?14:0)}">${v.n}</text>`;
+for(const p of o.pt)if(isFinite(p.v))h+=`<text class="pl" x="${sx(p.Y)+8}" y="${sy(p.v)-8}">${p.l}</text>`;
+svg.innerHTML=h}
+
+function drawPair(S,pg){const n=pg.i>0,fl=pg.flat,N=(a,b)=>n?[a+'₁',a+'₂']:[a,a],g=n;
+const I=N('IS'),Lm=N('LM'),D=N('AD'),Sr=N('SRAS'),LR=g&&Math.abs(S.Yb-B.Yb)>.5,LRN=LR?'LRAS₂':'LRAS (Ȳ='+f0(S.Yb)+')';
+chart($('#'+pg.pre+'a'),{y0:0,y1:12,yl:'Interest rate r (%)',
+cv:[...g?[{f:Y=>rIS(B,Y),c:'is',g:1,l:I[0],lx:760},{f:Y=>rLM(B,Y,B.Pm),c:'lm',g:1,l:Lm[0],lx:1200}]:[],{f:Y=>rIS(S,Y),c:'is',l:I[1],lx:740},{f:Y=>rLM(S,Y,S.Pm),c:'lm',l:Lm[1]+' (M/P)',lx:1230}],
+vl:[...LR?[{x:B.Yb,g:1,n:'LRAS₁'}]:[],{x:S.Yb,n:LRN}],ext:'down',
+pt:[...g?[{Y:1000,v:rIS(B,1000),l:'E₁',g:1}]:[],{Y:S.Ym,v:rIS(S,S.Ym),l:pg.lab[pg.i]}]});
+chart($('#'+pg.pre+'b'),{y0:.4,y1:2,yl:'Price level P',
+cv:[...g?[{f:Y=>Pad(B,Y),c:'ad',g:1,l:D[0],lx:930},{f:Y=>SRp(B,Y,fl),c:'sr',g:1,l:Sr[0],lx:1240}]:[],{f:Y=>Pad(S,Y),c:'ad',l:D[1],lx:945},{f:Y=>SRp(S,Y,fl),c:'sr',l:Sr[1]+(fl?' (flat)':''),lx:1250}],
+vl:[...LR?[{x:B.Yb,g:1,n:'LRAS₁'}]:[],{x:S.Yb,n:LRN}],ext:'up',
+pt:[...g?[{Y:1000,v:1,l:'E₁',g:1}]:[],{Y:S.Ym,v:S.Pm,l:pg.lab[pg.i]}]})}
+
+const PG={};
+function tween(pg,to){const from=pg.cur,t0=performance.now();cancelAnimationFrame(pg.raf);const fn=t=>{const u=Math.min(1,(t-t0)/500),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,S={};for(const k in to)S[k]=from[k]+(to[k]-from[k])*e;pg.cur=S;drawPair(S,pg);if(u<1)pg.raf=requestAnimationFrame(fn)};pg.raf=requestAnimationFrame(fn)}
+const gap=S=>{const d=S.Ym-S.Yb;return d>.5?['Inflationary gap (Y > Ȳ)','inf']:d<-.5?['Recessionary gap (Y < Ȳ)','rec']:['No gap (Y = Ȳ)','ok']};
+function setup(pre,build,after){const pg=PG[pre]={pre,i:0,cur:{...B},flat:false,lab:[],st:[B],tx:[]};
+$('#'+pre+'st').innerHTML=[0,1,2,3,4].map(i=>`<button class="btn" data-i="${i}">Step ${i}</button>`).join('');
+pg.go=(i,inst)=>{pg.i=Math.max(0,Math.min(4,i));document.querySelectorAll('#'+pre+'st .btn').forEach((b,j)=>b.classList.toggle('on',j==pg.i));
+const g=pg.i>=2?gap(pg.st[pg.i]):null;$('#'+pre+'bd').innerHTML=g?`<span class="badge ${g[1]}">${g[0]}</span>`:'';$('#'+pre+'tx').textContent=pg.tx[pg.i];if(after)after(pg);
+if(inst){pg.cur={...pg.st[pg.i]};drawPair(pg.cur,pg)}else tween(pg,pg.st[pg.i])};
+pg.refresh=reset=>{const r=build();Object.assign(pg,r);if(reset){pg.i=0;stop()}pg.go(pg.i,true)};
+const stop=()=>{clearInterval(pg.tm);pg.tm=0;$('#'+pre+'a2').textContent='Auto-Play'};
+$('#'+pre+'n').onclick=()=>{stop();pg.go(pg.i+1)};$('#'+pre+'p').onclick=()=>{stop();pg.go(pg.i-1)};$('#'+pre+'r').onclick=()=>{stop();pg.go(0)};
+$('#'+pre+'a2').onclick=()=>{if(pg.tm)return stop();if(pg.i>=4)pg.go(0);$('#'+pre+'a2').textContent='⏸ Pause';pg.tm=setInterval(()=>{if(pg.i>=4)stop();else pg.go(pg.i+1)},1700)};
+$('#'+pre+'st').onclick=e=>{const i=e.target.dataset.i;if(i!=null){stop();pg.go(+i)}};return pg}
+
+/* PAGE 1 */
+function p1Build(){const sh=+$('#p1sh').value,ins=$('#p1in').value,fl=$('#p1fl').checked,sg=sh%2?1:-1,ty='FFMMXX'[sh-1];
+$('#p1in').style.display=ty=='F'?'':'none';
+const o=ty=='F'?(ins=='G'?{G:B.G+40*sg}:ins=='TR'?{TR:B.TR+50*sg}:{t:B.t-.05*sg}):ty=='M'?{M:B.M+100*sg}:{NX:B.NX+30*sg};
+const S0={...B},S1={...B,...o,Pe:1,Pm:1};S1.Ym=Yad(S1,1);const e=eq(S1,fl),S2={...S1,Ym:e.Y,Pm:e.P},P2=Pad(S1,B.Yb),S3={...S2,Pe:P2},S4={...S1,Pe:P2,Pm:P2,Ym:B.Yb};
+const up=sg>0,r1=rIS(S0,1000),r2=rIS(S4,1000),infl=S2.Ym>S2.Yb;
+const what=ty=='F'?(ins=='t'?`t ${up?'↓':'↑'}: IS gets ${up?'flatter (bigger multiplier)':'steeper (smaller multiplier)'}`:`${ins} ${up?'↑':'↓'}: IS shifts ${up?'right':'left'}`):ty=='X'?`NX ${up?'↑':'↓'}: IS shifts ${up?'right':'left'}`:`M ${up?'↑':'↓'}: M/P₁ ${up?'↑':'↓'}, LM shifts ${up?'down (visually right)':'up (visually left)'}`;
+const tx=['Initial long-run equilibrium E₁: Y = Ȳ = 1000, r = r₁ = 5%, P = P₁ = 1.',
+`${what}. At sticky P₁ the AD curve shifts ${up?'right':'left'}: AD₁ → AD₂.`,
+`Short-run equilibrium E_SR: Y_SR = ${f0(S2.Ym)} vs Ȳ = 1000, r = ${f2(rIS(S2,S2.Ym))}%, P = ${f2(S2.Pm)}. ${gap(S2)[0]}.`,
+infl?`Output above potential → wages/input costs rise → SRAS₁ → SRAS₂ shifts up/left${fl?' (flat SRAS: prices start to rise)':''}.`:`Slack → wages/input costs fall → SRAS₁ → SRAS₂ shifts down/right${fl?' (flat SRAS: prices start to fall)':''}.`,
+`P ${P2>1?'rises':'falls'} to ${f2(P2)} → M/P ${P2>1?'falls':'rises'} → LM shifts ${P2>1?'up/left':'down/right'} along the fixed IS until Y = Ȳ. r₂ = ${f2(r2)}% vs r₁ = ${f2(r1)}%: `+(Math.abs(r2-r1)<1e-6?'r₂ = r₁ → monetary neutrality: only P changes permanently.':r2>r1?'r₂ > r₁ → crowding out of investment (and NX).':'r₂ < r₁ → crowding in of investment.')];
+const rows=[['Y',s=>s.Ym,f0],['r (%)',s=>rIS(s,s.Ym),f2],['P',s=>s.Pm,f2],['M/P',s=>s.M/s.Pm,f0],['I',s=>s.Ib-s.b*rIS(s,s.Ym),f0],['NX',s=>s.NX,f0]],ar=(a,b)=>Math.abs(b-a)<1e-3?'=':b>a?'↑':'↓';
+const tbf=i=>'<table><tr><th></th><th>Initial E₁</th><th>Short run E_SR</th><th>Long run E₂</th></tr>'+rows.map(([n,f,F])=>`<tr><td>${n}</td><td class="n">${F(f(S0))}</td><td class="n ${i<2?'dim':''}">${F(f(S2))} ${ar(f(S0),f(S2))}</td><td class="n ${i<4?'dim':''}">${F(f(S4))} ${ar(f(S0),f(S4))}</td></tr>`).join('')+'</table>';
+return{tbf,st:[S0,S1,S2,S3,S4],tx,flat:fl,lab:['E₁','E′ (P sticky)','E_SR','E_SR','E₂']}}
+
+/* PAGE 2 */
+const pfY=m=>1000*m[0]*Math.pow(m[1],.3)*Math.pow(m[2],.7);
+function p2Build(){const sc=+$('#p2sc').value,acc=$('#p2po').value=='acc';$('#p2po').style.display=sc==3?'':'none';
+const C={1:{par:{Ib:210},k:[1,1.12,1],d:1,s:3,pe:[1,1,1,1,0],f:'Higher Ī → more K → MPL↑ → real wage↑, Ȳ↑.'},
+2:{par:{Ib:130},k:[1,.9,1],d:1,s:3,pe:[1,1,1,1,0],f:'Lower Ī → slower K growth → MPL↓ → Ȳ lower than before.'},
+3:{par:{},k:[1,1,1],s:9,pe:[1,1.3,1.3,acc?1.3:1.15,acc?1.3:1],f:'K, L, A unchanged: input prices ↑ shift SRAS only; LRAS fixed.'},
+4:{par:{},k:[1,1,1],s:9,pe:[1,.8,.8,.9,1],f:'K, L, A unchanged: input costs ↓ shift SRAS only; LRAS fixed.'},
+5:{par:{},k:[1.08,1,1],s:1,pe:[1,1,1,-1,0],f:'ΔA > 0 raises MPK and MPL at given K, L → Ȳ↑ permanently.'}}[sc];
+const st=[],pf=[];
+for(let j=0;j<5;j++){const m=j>=C.s?C.k:[1,1,1];pf.push(m);const S={...B,...(j>=1?C.par:{}),Yb:pfY(m),Pe:C.pe[j]};
+if(C.pe[j]===0)S.Pe=Pad(S,S.Yb);if(C.pe[j]===-1)S.Pe=(1+Pad(S,S.Yb))/2;
+if(sc==3&&acc&&j>=3)S.M=1.3*(S.Yb*kk(S)-al(S)*A(S))*S.h/(al(S)*S.b);
+if(j==1&&C.d){S.Pm=1;S.Ym=Yad(S,1)}else if(j<2){S.Pm=1;S.Ym=1000}else{const e=eq(S,0);S.Ym=e.Y;S.Pm=e.P}
+st.push(S)}
+const T={1:['Initial long-run equilibrium E₁ (Y = Ȳ = 1000, P = 1).','Business optimism: Ī↑ → IS shifts right; at sticky P₁, AD₁ → AD₂.','Short run: Y_SR > Ȳ (inflationary gap); P and r rise.','Investment builds capital: K↑ → MPL↑ → LRAS₁ → LRAS₂ and SRAS shift right (Ȳ₁ → Ȳ₂).','Long run at Ȳ₂: larger capacity, price P₂ set where AD₂ meets LRAS₂.'],
+2:['Initial long-run equilibrium E₁.','Tight credit / pessimism: Ī↓ → IS shifts left; AD₁ → AD₂ at sticky P₁.','Short run: Y_SR < Ȳ (recessionary gap); P and r fall.','Lower investment → capital stock drag: LRAS₁ → LRAS₂ and SRAS shift left (Ȳ falls).','Long run at the lower Ȳ₂, price P₂ where AD₂ meets LRAS₂.'],
+3:['Initial long-run equilibrium E₁.','Oil spike raises input costs: SRAS₁ → SRAS₂ up/left; LRAS stays at Ȳ.','Stagflation: Y_SR < Ȳ while P_SR > P₁.',acc?'Accommodative policy: M↑ → LM down/right, AD₁ → AD₂ restores Ȳ at a higher price level.':'Self-correction: slack lowers wages, SRAS₂ drifts back down/right.',acc?'New long-run equilibrium at Ȳ with permanently higher P₂ (the cost: inflation).':'SRAS returns to SRAS₁: back to E₁ (Y = Ȳ, P = P₁) after a painful recession.'],
+4:['Initial long-run equilibrium E₁.','Good harvest / input costs drop: SRAS₁ → SRAS₂ down/right; LRAS fixed.','Short run: Y_SR > Ȳ with P_SR < P₁ (boom with falling prices).','Tight markets: wages and input costs rise, SRAS drifts back up/left.','SRAS returns to SRAS₁: back to E₁ at Ȳ, P₁.'],
+5:['Initial long-run equilibrium E₁.','Tech boom ΔA>0: both SRAS and LRAS shift right (Ȳ₁ → Ȳ₂).','Short run: P falls, Y rises but still below Ȳ₂ (AD has not caught up).','Slack pushes wages/prices down: SRAS shifts further down/right.','Long run at Ȳ₂: higher output, lower price level (P₂ < P₁).']}[sc];
+return{st,tx:T,flat:false,lab:['E₁',C.d?'E′ (P sticky)':'E₁ (curves shift)','E_SR','E′','E₂'],pf,f:C.f}}
+const p2ex=pg=>{const m=pg.pf[pg.i];$('#p2ex').innerHTML=`Y = A·F(K,L) = A·K<sup>0.3</sup>·L<sup>0.7</sup><br>A = ${m[0]}, K = ${f0(1000*m[1])}, L = ${f0(1000*m[2])} → <b>Ȳ = ${f0(pfY(m))}</b><br>${pg.f}`};
+
+/* PAGE 3 */
+const R=[['A_aut','Autonomous spending','IS','Shift Right'],['C̄','Autonomous consumption','IS','Shift Right'],['Ī','Autonomous investment','IS','Shift Right'],['Ḡ [Fiscal]','Government purchases','IS','Shift Right'],['NX̄','Net exports','IS','Shift Right'],['TR [Fiscal]','Transfers','IS','Shift Right'],['c','Marginal propensity to consume','IS','Flatter (larger multiplier)'],['t [Fiscal]','Income tax rate','IS','Steeper (smaller multiplier)'],['b','Investment–interest sensitivity','IS','Shift Left & Flatter'],['k','Money demand–income sensitivity','LM','Steeper'],['h','Money demand–interest sensitivity','LM','Shift up & Flatter ⚠ (see note)'],['M [Monetary]','Money supply','LM','Shift down (visually right)'],['P','Price level','LM','Shift up (visually left)']];
+const PS=[['Ax','A_aut (extra)',-100,100,5],['Cb','C̄',50,250,5],['Ib','Ī',70,270,5],['G','Ḡ',0,200,5],['NX','NX̄',-50,70,5],['TR','TR',0,150,5],['c','c',.5,.95,.01],['t','t',0,.4,.01],['b','b',5,40,1],['k','k',.2,1,.01],['h','h',20,150,1],['M','M',100,500,10],['Pm','P',.5,2,.05]];
+let S3={...B};
+function p3Draw(){const S=S3;chart($('#p3a'),{y0:0,y1:12,yl:'Interest rate r (%)',cv:[{f:Y=>rIS(B,Y),c:'is',g:1},{f:Y=>rLM(B,Y,B.Pm),c:'lm',g:1},{f:Y=>rIS(S,Y),c:'is',l:'IS',lx:740},{f:Y=>rLM(S,Y,S.Pm),c:'lm',l:'LM',lx:1230}],vl:[{x:1000}],pt:[{Y:1000,v:5,l:'E₀',g:1},(()=>{const Y=Yad(S,S.Pm);return{Y,v:rIS(S,Y),l:'E'}})()]});
+const out=[],isY=(X,r)=>al(X)*(A(X)-X.b*r),sl=(a,b)=>Math.abs(b/a-1)<.01?'':b>a?'steeper':'flatter';
+const dI=isY(S,5)-isY(B,5),sI=sl(1/(al(B)*B.b),1/(al(S)*S.b)),dL=rLM(S,1000,S.Pm)-rLM(B,1000,B.Pm),sL=sl(B.k/B.h,S.k/S.h);
+out.push(`<b style="color:var(--is)">IS:</b> ${Math.abs(dI)<.5&&!sI?'no change':`${Math.abs(dI)<.5?'':(dI>0?'shifts right':'shifts left')+` (${f0(Math.abs(dI))} units of Y at r = 5%)`}${sI?' · slope '+sI:''}`}`);
+out.push(`<b style="color:var(--lm)">LM:</b> ${Math.abs(dL)<.01&&!sL?'no change':`${Math.abs(dL)<.01?'':(dL>0?'shifts up':'shifts down')+` (${f2(Math.abs(dL))} pp at Y = 1000)`}${sL?' · slope '+sL:''}`}`);
+PS.forEach(([k],i)=>{if(Math.abs(S[k]-B[k])>1e-9)out.push(`${R[i][0]} ${S[k]>B[k]?'↑':'↓'}: ${S[k]>B[k]?'':'opposite of '}${R[i][3]}`)});
+if(Math.abs(S.h-B.h)>1e-9)out.push('<span class="mu">Note on h: with r = (kY − M/P)/h, LM pivots about (M/(Pk), 0). For r > 0 (Y > M/(Pk)) a higher h lowers LM, so “up” only holds left of the pivot.</span>');
+$('#p3rp').innerHTML=out.join('<br>')}
+function p3Tab(){const q=$('#p3q').value.toLowerCase();$('#p3tb').innerHTML='<table><tr><th>Parameter</th><th>Name</th><th>On ↑</th><th>Curve</th><th>Effect</th></tr>'+R.filter(r=>r.join(' ').toLowerCase().includes(q)).map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>Increase</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')+'</table>'}
+$('#p3sl').innerHTML=PS.map(([k,l,a,b,s])=>`<div class="sl"><label>${l}</label><input type="range" id="s_${k}" min="${a}" max="${b}" step="${s}" value="${B[k]}"><span id="v_${k}" class="mu">${B[k]}</span></div>`).join('');
+PS.forEach(([k])=>$('#s_'+k).oninput=e=>{S3[k]=+e.target.value;$('#v_'+k).textContent=e.target.value;p3Draw()});
+$('#p3r').onclick=()=>{S3={...B};PS.forEach(([k])=>{$('#s_'+k).value=B[k];$('#v_'+k).textContent=B[k]});p3Draw()};
+$('#p3q').oninput=p3Tab;
+
+/* init */
+setup('p1',p1Build,pg=>{$('#p1tb').innerHTML=pg.tbf(pg.i)});setup('p2',p2Build,p2ex);
+['p1sh','p1in','p1fl'].forEach(i=>$('#'+i).onchange=()=>PG.p1.refresh(i=='p1fl'?false:true));
+['p2sc','p2po'].forEach(i=>$('#'+i).onchange=()=>PG.p2.refresh(i=='p2sc'));
+PG.p1.refresh(true);PG.p2.refresh(true);p3Draw();p3Tab();
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==b.dataset.p.toUpperCase()))});
+</script></body></html>
